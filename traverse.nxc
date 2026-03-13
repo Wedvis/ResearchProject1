@@ -1,0 +1,32 @@
+bool touch = false;
+
+task sesnse(){
+
+}
+
+task main(){
+  SetSensorLowspeed(IN_1);
+  RotateMotorEx(OUT_AC, 50, 268, 100, true, true);
+  RotateMotor(OUT_B, 50, -295);
+  OnFwdSync(OUT_AC, 50, 0);
+  while(!touch) {
+    int measurement = SensorUS(IN_1);
+    if(SensorUS(IN_1) < 20) {
+      Off(OUT_AC);
+      Wait(200);
+      RotateMotorEx(OUT_AC, 50, 30, 100, true, true);
+      OnFwdSync(OUT_AC, 50, 0);
+      Wait(500);
+    }
+    
+    if(SensorUS(IN_1) > 23) {
+      Off(OUT_AC);
+      Wait(200);
+      RotateMotorEx(OUT_AC, 50, 30, -100, true, true);
+      OnFwdSync(OUT_AC, 50, 0);
+      Wait(500);
+    }
+  }
+  Off(OUT_AC);
+  
+}

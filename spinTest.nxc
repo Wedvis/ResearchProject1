@@ -1,0 +1,13 @@
+task rotateC() {
+  RotateMotor(OUT_C, 50, -1087);
+}
+
+task rotateA() {
+  RotateMotor(OUT_A, 50, 1087);
+}
+
+task main() {
+  Precedes(rotateA, rotateC);
+}
+
+

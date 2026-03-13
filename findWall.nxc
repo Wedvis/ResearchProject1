@@ -1,0 +1,65 @@
+int minVal;
+bool stop1 = false;
+int count = 0;
+
+task rotateC() {
+  RotateMotor(OUT_C, 50, -1050);
+  stop1 = true;
+}
+
+task rotateA() {
+  RotateMotor(OUT_A, 50, 1050);
+}
+
+task inspect() {
+  SetSensorLowspeed(IN_1);
+  minVal = SensorUS(IN_1);
+  //long t0, timer;
+  //t0 = CurrentTick();
+  //timer = CurrentTick() - t0;
+  long minTimer = 0;
+  int currVal = 0;
+
+
+  while(stop1 == false) {
+    //timer = CurrentTick() - t0;
+    currVal = SensorUS(IN_1)
+    NumOut(30, 30, currVal);
+    Wait(100);
+    ClearScreen();
+
+    if(currVal < minVal) {
+      minVal = currVal;
+      //minTimer = timer;
+    }
+  }
+
+  //FIXME make code less ugly using
+  //Psuedo Tasks
+  
+  Wait(100);
+  
+  while(SensorUS(IN_1) > minVal) {
+    OnFwd(OUT_A, 50);
+    OnRev(OUT_C, 50);
+  }
+  
+  Off(OUT_AC);
+
+
+  do {
+    OnFwdSync(OUT_AC, 50, 0);
+  }
+  while(SensorUS(IN_1) > 10);
+  
+  Off(OUT_AC);
+  //NumOut(30, 30, minVal);
+  //Wait(5000);
+  //ClearScreen();
+  //NumOut(30, 30, minTimer);
+  //Wait(5000);
+}
+
+task main() {
+  Precedes(rotateA, rotateC, inspect);
+}

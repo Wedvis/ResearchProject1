@@ -1,0 +1,14 @@
+task main() {
+  SetSensorLowspeed(IN_1);
+  
+  long t0, timer;
+  t0 = CurrentTick();
+  timer = CurrentTick() - t0;
+  
+  while(timer <= 10000) {
+    NumOut(30, 30, SensorUS(IN_1));
+    Wait(100);
+    ClearScreen();
+    timer = CurrentTick() - t0;
+  }
+}

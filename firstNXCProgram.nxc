@@ -1,0 +1,13 @@
+task main(){
+  SetSensorLowspeed(IN_1);
+  bool isThere = false;
+  OnFwd(OUT_AC, 50);
+  
+  while(isThere == false){
+    if(SensorUS(IN_1) <= 20) {
+      isThere = true;
+    }
+  }
+  
+  Off(OUT_AC);
+}

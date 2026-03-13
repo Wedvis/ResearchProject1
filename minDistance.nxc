@@ -1,0 +1,42 @@
+int minVal;
+bool stop1 = false;
+
+task rotateC() {
+  RotateMotor(OUT_C, 52, -1083);
+  stop1 = true;
+}
+
+task rotateA() {
+  RotateMotor(OUT_A, 50, 1083);
+}
+
+task inspect() {
+  SetSensorLowspeed(IN_1);
+  minVal = SensorUS(IN_1);
+  int currVal = 0;
+  
+  //long t0, timer;
+  //t0 = CurrentTick();
+  //timer = CurrentTick() - t0;
+
+  while(stop1 == false) {
+    currVal = SensorUS(IN_1)
+    NumOut(30, 30, currVal);
+    Wait(100);
+    ClearScreen();
+
+    if(currVal < minVal) {
+      minVal = currVal;
+    }
+  }
+  
+  NumOut(30, 30, minVal);
+  Wait(10000);
+}
+
+task main() {
+  Precedes(rotateA, rotateC, inspect);
+}
+
+
+

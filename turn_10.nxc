@@ -1,0 +1,51 @@
+bool doneA = false;
+bool doneC = false;
+bool doneInspect = false;
+
+int countA = 0;
+int countC = 0;
+int countMin = 0;
+
+int minDistance = 0;
+int measurement = 0;
+
+inline void inspect() {
+  measurement = SensorUS(IN_1);
+    if(measurement < minDistance) {
+      minDistance = measurement;
+      countMin = countA;
+    }
+}
+
+task turn_revC() {
+  while(countC < 36) {
+    RotateMotor(OUT_C, 52, -30);
+    doneC = true;
+    until((doneA == true) && (doneC == true));
+    Wait(100);
+    countC += 1;
+    doneC = false;
+  }
+  RotateMotor(OUT_C, 52, (countMin * -30));
+}
+
+task turn_fwdA() {
+  minDistance = SensorUS(IN_1);
+  while(countA < 36) {
+    RotateMotor(OUT_A, 50, 30);
+    Wait(100);
+    inspect();
+    doneA = true;
+    until((doneA == true) && (doneC == true));
+    Wait(100);
+    countA += 1;
+    doneA = false;
+  }
+  RotateMotor(OUT_A, 50, (countMin * 30));
+}
+
+
+task main() {
+  SetSensorLowspeed(IN_1);
+  Precedes(turn_fwdA, turn_revC);
+}

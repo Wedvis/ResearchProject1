@@ -1,0 +1,23 @@
+task main(){
+  byte fileHandle;
+  short fileSize;
+  short bytesWritten = 1;
+  string read;
+  int i = 0;
+  while(bytesWritten > 0){
+      i += 1;
+  string write;
+  DeleteFile("Danny.txt");
+  DeleteFile("DannySays.txt");
+  CreateFile("Danny.txt", 252, fileHandle);
+  OnFwd(OUT_AC, 50);
+      write = "NXT is cool ";
+      string tmp = NumToStr(i);
+      write = StrCat(write,tmp," times!");
+      WriteLnString(fileHandle,write, bytesWritten);
+      Wait(100);
+   }
+  CloseFile(fileHandle);
+  Off(OUT_AC);
+  }
+}
