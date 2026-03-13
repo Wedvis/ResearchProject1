@@ -1,0 +1,45 @@
+#pragma config(Sensor, S1, sensorSONAR)
+#pragma config(Sensor, S4, sensorTouch)
+
+bool touch = false;
+
+task sense(){
+  while(true) {
+    if(Sensor(IN_4) == 1) {
+      touch = true;
+      Off(OUT_AC);
+      Wait(200);
+      RotateMotorEx(OUT_AC, 50, -200, 0, true, true);
+      RotateMotorEx(OUT_AC, 50, 268, 100, true, true);
+      touch = false;
+    }
+    Wait(20);
+  }
+}
+
+task main(){
+  SetSensorTouch(IN_4);
+  SetSensorLowspeed(IN_1);
+  start sense;
+  RotateMotorEx(OUT_AC, 50, 268, 100, true, true);
+  RotateMotor(OUT_B, 50, -295);
+  OnFwdSync(OUT_AC, 50, 0);
+  while(true) {
+    int measurement = SensorUS(IN_1);
+    if(measurement < 20) {
+      Off(OUT_AC);
+      Wait(200);
+      RotateMotorEx(OUT_AC, 50, 33, 100, true, true);
+      OnFwdSync(OUT_AC, 50, 0);
+      Wait(700);
+    }
+
+    if(measurement > 23) {
+      Off(OUT_AC);
+      Wait(200);
+      RotateMotorEx(OUT_AC, 50, 33, -100, true, true);
+      OnFwdSync(OUT_AC, 50, 0);
+      Wait(700);
+    }
+  }
+}
