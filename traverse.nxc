@@ -1,14 +1,50 @@
-bool touch = false;
+#pragma config(Sensor, S1, sensorSONAR)
+#pragma config(Sensor, S4, sensorTouch)
 
-task sesnse(){
+bool touch = false;
+bool startTraverse = false;
+
+task sense(){
+  bool sense = true;
+  while(sense) {
+    if(Sensor(IN_4) == 1) {
+      touch = true;
+      Off(OUT_AC);
+      Wait(200);
+      RotateMotorEx(OUT_AC, 50, -200, 0, true, true);
+      RotateMotorEx(OUT_AC, 50, 292, 100, true, true);
+      Wait(500);
+      RotateMotor(OUT_B, 50, 290);
+      sense = false;
+      startTraverse = true;
+    }
+  }
+}
+
+task sense2() {
+  bool sense = true;
+  while(sense) {
+    if(Sensor(IN_4) == 1) {
+      touch = true;
+      sense = false;
+      Off(OUT_AC);
+    }
+  }
+}
+
+sub checkWall() {
 
 }
 
 task main(){
+  SetSensorTouch(IN_4);
   SetSensorLowspeed(IN_1);
-  RotateMotorEx(OUT_AC, 50, 268, 100, true, true);
+  start sense;
+  RotateMotorEx(OUT_AC, 50, 272, 100, true, true);
   RotateMotor(OUT_B, 50, -295);
   OnFwdSync(OUT_AC, 50, 0);
+  bool correct1 = false;
+  bool correct2 = false;
   while(!touch) {
     int measurement = SensorUS(IN_1);
     if(SensorUS(IN_1) < 20) {
@@ -16,17 +52,69 @@ task main(){
       Wait(200);
       RotateMotorEx(OUT_AC, 50, 30, 100, true, true);
       OnFwdSync(OUT_AC, 50, 0);
+      Wait(1000);
+      correct1 = true;
+    }
+    if(SensorUS(IN_1) >= 20 && correct1) {
+      Off(OUT_AC);
       Wait(500);
+      RotateMotorEx(OUT_AC, 50, 25, -100, true, true);
+      Wait(200);
+      correct1 = false;
+      OnFwdSync(OUT_AC, 50, 0);
     }
     
-    if(SensorUS(IN_1) > 23) {
+    if(SensorUS(IN_1) > 25) {
       Off(OUT_AC);
       Wait(200);
       RotateMotorEx(OUT_AC, 50, 30, -100, true, true);
       OnFwdSync(OUT_AC, 50, 0);
-      Wait(500);
+      Wait(1000);
+      correct2 = true;
     }
+    if(SensorUS(IN_1) <= 25 && correct2) {
+      Off(OUT_AC);
+      Wait(500);
+      RotateMotorEx(OUT_AC, 50, 25, 100, true, true);
+      Wait(200);
+      correct2 = false;
+      OnFwdSync(OUT_AC, 50, 0);
+    }
+    
   }
-  Off(OUT_AC);
-  
+  touch = false;
+  until(startTraverse);
+  start sense2;
+  while(!touch) {
+      OnFwdSync(OUT_AC, 50, 0);
+      until(SensorUS(IN_1) < 20);
+      Off(OUT_AC);
+      Wait(500);
+      RotateMotorEx(OUT_AC, 50, 292, 100, true, true);
+      Off(OUT_AC);
+      Wait(500);
+      RotateMotorEx(OUT_AC, 50, 350, 0, true, true);
+      Off(OUT_AC);
+      if(!touch) {
+        Wait(500);
+        RotateMotorEx(OUT_AC, 50, 292, 100, true, true);
+        Off(OUT_AC);
+        Wait(500);
+        OnFwdSync(OUT_AC, 50, 0);
+        until(SensorUS(IN_1) < 22);
+        Off(OUT_AC);
+        Wait(500);
+        RotateMotorEx(OUT_AC, 50, 269, -100, true, true);
+        Off(OUT_AC);
+        Wait(500);
+        RotateMotorEx(OUT_AC, 50, 350, 0, true, true);
+        Off(OUT_AC);
+        if(!touch) {
+          Wait(500);
+          RotateMotorEx(OUT_AC, 50, 269, -100, true, true);
+          Off(OUT_AC);
+          Wait(500);
+        }
+      }
+  }
 }
